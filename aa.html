@@ -3,26 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grafik Odaklı Drop Analiz Paneli</title>
+    <title>TBH - Gelişmiş Grafik & Drop Analiz </title>
     <style>
         :root {
-            --bg-color: #030712;       
-            --card-bg: rgba(17, 24, 39, 0.85); 
-            --input-bg: #1f2937;
-            --text-main: #f9fafb;
+            --bg-color: #0b0f19;       
+            --card-bg: rgba(22, 28, 45, 0.6); 
+            --input-bg: #111827;
+            --text-main: #f3f4f6;
             --text-muted: #9ca3af;
             --accent-green: #10b981;   
-            --accent-red: #ef4444;     
+            --accent-red: #f43f5e;     
             --accent-blue: #3b82f6;
             --accent-yellow: #f59e0b;
-            --border-color: rgba(75, 85, 99, 0.4);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --neon-shadow-green: rgba(16, 185, 129, 0.2);
+            --neon-shadow-red: rgba(244, 63, 94, 0.2);
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
         }
 
         body {
@@ -32,50 +34,49 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 30px 20px;
+            padding: 40px 20px;
             position: relative;
-            overflow-x: hidden;
-        }
-
-        #bg-canvas {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1; pointer-events: none;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 50%);
         }
 
         .main-container {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 20px;
+            gap: 25px;
             width: 100%;
-            max-width: 1100px;
+            max-width: 1200px;
             z-index: 10;
         }
 
-        @media (min-width: 768px) {
+        @media (min-width: 992px) {
             .main-container {
-                grid-template-columns: 250px 1fr 250px;
+                grid-template-columns: 280px 1fr 280px;
             }
         }
 
         .side-panel {
             background: var(--card-bg);
-            border-radius: 16px;
-            padding: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(20px);
             align-self: start;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
 
         .panel-title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            margin-bottom: 15px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 20px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .panel-title.red { color: var(--accent-red); }
@@ -85,120 +86,142 @@
         .stat-item {
             display: flex;
             justify-content: space-between;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 10px 8px;
+            border-radius: 8px;
+            margin-bottom: 4px;
             font-size: 0.85rem;
             font-weight: 600;
+            transition: background 0.2s;
         }
-        .stat-item:last-child { border: none; }
+        .stat-item:hover { background: rgba(255,255,255,0.03); }
         .stat-item .sec { color: var(--text-main); }
-        .stat-item .val { color: var(--text-muted); }
+        .stat-item .val { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
         .wrapper {
             background-color: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+            border-radius: 24px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(20px);
         }
 
         .image-container {
             width: 100%;
             position: relative;
-            background-color: #000;
+            background-color: #05070c;
             cursor: pointer;
             overflow: hidden;
             border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
         }
 
-        .image-container img { width: 100%; display: block; transition: transform 0.3s ease; }
-        .image-container:hover img { transform: scale(1.02); }
+        .image-container img { 
+            width: 100%; 
+            max-height: 380px;
+            object-fit: contain;
+            display: block; 
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); 
+        }
+        .image-container:hover img { transform: scale(1.03); }
 
         .image-overlay-text {
-            position: absolute; bottom: 12px; right: 12px;
-            background-color: rgba(3, 7, 18, 0.8); padding: 6px 12px;
-            border-radius: 20px; font-size: 0.75rem; color: var(--text-muted);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: absolute; top: 16px; right: 16px;
+            background-color: rgba(11, 15, 25, 0.8); padding: 6px 14px;
+            border-radius: 30px; font-size: 0.75rem; color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            font-weight: 600;
+            backdrop-filter: blur(5px);
         }
 
-        .content { padding: 25px; }
-        h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 4px; color: #fff; }
-        .subtitle { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 20px; }
+        .content { padding: 30px; }
+        h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+        .subtitle { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 25px; }
 
-        .input-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
         .input-wrapper { position: relative; display: flex; align-items: center; }
 
         input[type="number"] {
-            width: 100%; padding: 12px 14px; background-color: var(--input-bg);
-            border: 1px solid var(--border-color); border-radius: 8px;
-            font-size: 1rem; color: white; font-weight: 600; transition: all 0.2s ease;
+            width: 100%; padding: 14px 16px; background-color: var(--input-bg);
+            border: 1px solid var(--border-color); border-radius: 12px;
+            font-size: 1.1rem; color: white; font-weight: 700; transition: all 0.3s ease;
         }
-        input[type="number"]:focus { border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); outline: none; }
-        .input-unit { position: absolute; right: 14px; color: var(--text-muted); font-weight: 600; }
+        input[type="number"]:focus { 
+            border-color: var(--accent-blue); 
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15); 
+            outline: none; 
+            background-color: #161e2e;
+        }
+        .input-unit { position: absolute; right: 18px; color: var(--text-muted); font-weight: 700; font-size: 0.95rem; }
         input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
         button {
-            width: 100%; background-color: var(--accent-blue); color: white;
-            border: none; padding: 12px; border-radius: 8px; font-size: 0.95rem;
+            width: 100%; background: linear-gradient(135deg, var(--accent-blue), #2563eb); color: white;
+            border: none; padding: 14px; border-radius: 12px; font-size: 1rem;
             font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
         }
-        button:hover { background-color: #2563eb; }
+        button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4); }
+        button:active { transform: translateY(1px); }
 
         .result-box {
-            margin-top: 20px; padding: 18px; border-radius: 8px;
-            background-color: rgba(3, 7, 18, 0.6); border-left: 4px solid var(--border-color);
-            display: none; animation: fadeIn 0.25s ease forwards;
+            margin-top: 25px; padding: 20px; border-radius: 14px;
+            background-color: rgba(11, 15, 25, 0.6); border-left: 4px solid transparent;
+            display: none; animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            border: 1px solid var(--border-color);
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(12px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .result-row.analysis-row { flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.05); }
-        .result-label { color: var(--text-muted); font-size: 0.85rem; }
-        .result-value { font-weight: 700; font-size: 1rem; }
+        .result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .result-row.analysis-row { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 0; padding-top: 14px; border-top: 1px solid var(--border-color); }
+        .result-label { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+        .result-value { font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 
         .analysis-text {
-            font-size: 0.88rem;
-            line-height: 1.45;
+            font-size: 0.9rem;
+            line-height: 1.5;
             color: #e5e7eb;
-            background: rgba(255, 255, 255, 0.03);
-            padding: 12px;
-            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 14px;
+            border-radius: 10px;
             width: 100%;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
         }
 
-        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+        .status-badge { padding: 6px 14px; border-radius: 30px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* Lightbox */
+        /* Lightbox (Büyütme Ekranı) */
         .lightbox {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(3, 7, 18, 0.97); display: flex; justify-content: center; align-items: center;
+            background-color: rgba(5, 7, 12, 0.95); display: flex; justify-content: center; align-items: center;
             z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 20px;
+            backdrop-filter: blur(10px);
         }
         .lightbox.active { opacity: 1; pointer-events: auto; }
-        .lightbox img { max-width: 95%; max-height: 85vh; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+        .lightbox img { max-width: 95%; max-height: 90vh; border-radius: 12px; box-shadow: 0 30px 70px rgba(0,0,0,0.8); border: 1px solid var(--border-color); }
         .close-btn {
-            position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.1);
-            border: none; color: white; font-size: 1.5rem; width: 44px; height: 44px; border-radius: 50%;
-            cursor: pointer; display: flex; justify-content: center; align-items: center;
+            position: absolute; top: 20px; right: 20px; background: rgba(255, 255, 255, 0.05);
+            border: none; color: white; font-size: 1.8rem; width: 48px; height: 48px; border-radius: 50%;
+            cursor: pointer; display: flex; justify-content: center; align-items: center; border: 1px solid var(--border-color);
+            transition: background 0.2s;
         }
+        .close-btn:hover { background: rgba(255, 255, 255, 0.1); }
     </style>
 </head>
 <body>
 
-<canvas id="bg-canvas"></canvas>
-
 <div class="main-container">
     
-    <!-- SOL PANEL: DİP NOKTALAR (VALLEYS) -->
+    <!-- SOL PANEL: DİP NOKTALAR -->
     <div class="side-panel">
-        <div class="panel-title red">🔻 En Kötü Süreler</div>
+        <div class="panel-title red">🔻 Grafik Dip Noktaları</div>
         <ul class="stat-list">
             <li class="stat-item"><span class="sec">46 sn</span><span class="val">7.49 / sa</span></li>
             <li class="stat-item"><span class="sec">52 sn</span><span class="val">7.32 / sa</span></li>
@@ -207,55 +230,56 @@
             <li class="stat-item"><span class="sec">83 sn</span><span class="val">6.72 / sa</span></li>
             <li class="stat-item"><span class="sec">104 sn</span><span class="val">6.35 / sa</span></li>
             <li class="stat-item"><span class="sec">139 sn</span><span class="val">5.81 / sa</span></li>
-            <li class="stat-item" style="background: rgba(239,68,68,0.15); border-radius:4px; padding:6px;"><span class="sec" style="color:var(--accent-red)">209 sn ⚠️</span><span class="val" style="color:#fff">4.99 / sa</span></li>
+            <li class="stat-item" style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.2); border-radius:6px;"><span class="sec" style="color:var(--accent-red); font-weight:700;">209 sn ⚠️</span><span class="val" style="color:#fff; font-weight:700;">4.99 / sa</span></li>
         </ul>
     </div>
 
     <!-- MERKEZ PANEL -->
     <div class="wrapper">
-        <div class="image-container" onclick="openLightbox()" title="Grafiği büyütmek için tıklayın">
-            <img src="https://media.discordapp.net/attachments/1061773996443574282/1521251494626590750/image.png?ex=6a44d01b&is=6a437e9b&hm=6aab816b1f2f0ee1b8b413da9e63b3c8abd3a94f9ca0bb555f868eb943078ff3&=&format=webp&quality=lossless" alt="Blue Box Drop Rate Graph">
-            <div class="image-overlay-text">🔍 Büyütmek için tıklayın</div>
+        <div class="image-container" onclick="openLightbox()" title="Grafiği orijinal boyutta gör">
+            <!-- GÜNCEL DISCORD MEDYA LINKI ENTEGRE EDILDI -->
+            <img src="https://media.discordapp.net/attachments/1061773996443574282/1521251494626590750/image.png?ex=6a44d01b&is=6a437e9b&hm=6aab816b1f2f0ee1b8b413da9e63b3c8abd3a94f9ca0bb555f868eb943078ff3&=&format=webp&quality=lossless" alt="Boks Drop Oranı Grafiği">
+            <div class="image-overlay-text">🔍 Grafiği Büyüt</div>
         </div>
 
         <div class="content">
-            <h2>Grafik Odaklı Analiz Motoru</h2>
-            <div class="subtitle">Grafik kırılma eşiklerini ve anlık süre geçişlerini baz alır</div>
+            <h2>Hassas Grafik Analiz Sistemi</h2>
+            <div class="subtitle">Mekanik eşikleri ve saniyelik drop kırılımlarını analiz eder</div>
             
             <div class="input-group">
                 <label for="seconds">Tur Bitirme Süresi</label>
                 <div class="input-wrapper">
-                    <input type="number" id="seconds" placeholder="Saniye giriniz..." min="42" max="240">
+                    <input type="number" id="seconds" placeholder="Örn: 209 veya 210" min="42" max="240">
                     <span class="input-unit">sn</span>
                 </div>
             </div>
             
-            <button onclick="calculateDrop()">Grafik Eşleşmesini Sorgula</button>
+            <button onclick="calculateDrop()">Grafik Verisini Sorgula</button>
 
             <div id="resultBox" class="result-box">
                 <div class="result-row">
-                    <span class="result-label">Saatlik Drop Oranı:</span>
-                    <span class="result-value" id="dropRate">--</span>
+                    <span class="result-label">Net Saatlik Drop:</span>
+                    <span class="result-value" id="dropRate" style="color: #fff;">--</span>
                 </div>
                 <div class="result-row">
-                    <span class="result-label">Grafik Konum Puanı:</span>
-                    <span class="result-value" id="efficiency">--</span>
+                    <span class="result-label">Verimlilik İndeksi:</span>
+                    <span class="result-value" id="efficiency" style="color: var(--accent-blue);">--</span>
                 </div>
                 <div class="result-row">
-                    <span class="result-label">Teşhis Sonucu:</span>
+                    <span class="result-label">Grafik Teşhisi:</span>
                     <span id="statusBadge" class="status-badge">--</span>
                 </div>
                 <div class="result-row analysis-row">
-                    <span class="result-label">Grafik Bazlı Strateji Raporu:</span>
+                    <span class="result-label">Stratejik Değerlendirme Raporu:</span>
                     <div id="analysisText" class="analysis-text">--</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- SAĞ PANEL: ZİRVE NOKTALAR (PEAKS) -->
+    <!-- SAĞ PANEL: ZİRVE NOKTALAR -->
     <div class="side-panel">
-        <div class="panel-title green">⭐ En İyi Süreler</div>
+        <div class="panel-title green">⭐ Grafik Zirve Noktaları</div>
         <ul class="stat-list">
             <li class="stat-item"><span class="sec">42 sn 👑</span><span class="val">8.20 / sa</span></li>
             <li class="stat-item"><span class="sec">47 sn</span><span class="val">8.10 / sa</span></li>
@@ -265,47 +289,24 @@
             <li class="stat-item"><span class="sec">84 sn</span><span class="val">7.86 / sa</span></li>
             <li class="stat-item"><span class="sec">105 sn</span><span class="val">7.70 / sa</span></li>
             <li class="stat-item"><span class="sec">140 sn</span><span class="val">7.45 / sa</span></li>
-            <li class="stat-item" style="background: rgba(16, 185, 129, 0.15); border-radius: 4px; padding: 6px;"><span class="sec" style="color: var(--accent-green);">210 sn ✨</span><span class="val" style="color: #fff;">6.99 / sa</span></li>
+            <li class="stat-item" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 4px;"><span class="sec" style="color: var(--accent-green); font-weight:700;">210 sn ✨</span><span class="val" style="color: #fff; font-weight:700;">6.99 / sa</span></li>
         </ul>
     </div>
 
 </div>
 
+<!-- LIGHTBOX -->
 <div id="lightbox" class="lightbox" onclick="closeLightbox()">
     <button class="close-btn">&times;</button>
-    <img src="https://media.discordapp.net/attachments/1061773996443574282/1521251494626590750/image.png?ex=6a44d01b&is=6a437e9b&hm=6aab816b1f2f0ee1b8b413da9e63b3c8abd3a94f9ca0bb555f868eb943078ff3&=&format=webp&quality=lossless" alt="Graph Expanded" onclick="event.stopPropagation()">
+    <img src="https://media.discordapp.net/attachments/1061773996443574282/1521251494626590750/image.png?ex=6a44d01b&is=6a437e9b&hm=6aab816b1f2f0ee1b8b413da9e63b3c8abd3a94f9ca0bb555f868eb943078ff3&=&format=webp&quality=lossless" alt="Grafik Büyük Görünüm" onclick="event.stopPropagation()">
 </div>
 
 <script>
-    // --- AMBİYANS ANIMASYONU ---
-    const canvas = document.getElementById('bg-canvas');
-    const ctx = canvas.getContext('2d');
-    let particles = [];
-    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    class Particle {
-        constructor() {
-            this.x = Math.random() * canvas.width;
-            this.y = Math.random() * canvas.height;
-            this.size = Math.random() * 1.5 + 0.5;
-            this.speedX = (Math.random() - 0.5) * 0.15;
-            this.speedY = (Math.random() - 0.5) * 0.15;
-            this.alpha = Math.random() * 0.3 + 0.1;
-        }
-        update() { this.x += this.speedX; this.y += this.speedY; if (this.x < 0 || this.x > canvas.width) this.speedX *= -1; if (this.y < 0 || this.y > canvas.height) this.speedY *= -1; }
-        draw() { ctx.fillStyle = `rgba(59, 130, 246, ${this.alpha})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
-    }
-    function initParticles() { particles = []; for (let i = 0; i < 40; i++) particles.push(new Particle()); }
-    function animate() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
-    initParticles(); animate();
-
     function openLightbox() { document.getElementById('lightbox').classList.add('active'); }
     function closeLightbox() { document.getElementById('lightbox').classList.remove('active'); }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
 
-    // --- GRAFİK KIRILMA VE GEÇİŞ MOTORU ---
+    // TAM GRAFİK EĞRİSİ VERİ MODELİ
     const graphData = [
         { x: 42, y: 8.20, type: 'peak' }, { x: 46, y: 7.49, type: 'valley' }, { x: 47, y: 8.10, type: 'peak' },
         { x: 52, y: 7.32, type: 'valley' }, { x: 53, y: 8.03, type: 'peak' }, { x: 59, y: 7.22, type: 'valley' },
@@ -320,14 +321,14 @@
         const resultBox = document.getElementById('resultBox');
         
         if (isNaN(inputSec) || inputSec < 42) {
-            alert("Lütfen grafikteki geçerli bir saniye giriniz (Min: 42).");
+            alert("Lütfen grafiğin başladığı 42 saniye veya daha büyük bir değer giriniz.");
             return;
         }
 
         let estimatedRate = 0;
         let contextType = 'linear';
 
-        // 1. Lineer veya Tam Nokta Tespiti
+        // 1. Nokta ve Eğilim Analizi
         const exactMatch = graphData.find(pt => pt.x === inputSec);
         if (exactMatch) {
             estimatedRate = exactMatch.y;
@@ -349,69 +350,70 @@
             contextType = 'out-of-bounds';
         }
 
-        // Skorlama mantığı: Kendi saniye grubuna göre grafikteki başarısı
-        const maxRatePossible = 8.20;
-        const structuralScore = (estimatedRate / maxRatePossible) * 100;
+        // Skorlama Eğrisi (Maksimum teorik verim olan 8.20 baz alınır)
+        const structuralScore = (estimatedRate / 8.20) * 100;
 
         let statusText = "";
         let statusColor = "";
         let badgeTextColor = "";
         let strategyNote = "";
 
-        // GRAFİK EŞİĞİ KONTROLLERİ VE ÖZEL DEĞERLENDİRME RAPORU
-        
-        // ÖZEL DURUM: 209 - 210 Saniye Geçiş Alarmı
+        // 2. KRİTİK GRAFİK EŞİĞİ VE GEÇİŞ SENARYOLARI (209 vs 210 TABANLI)
         if (inputSec === 209) {
-            statusText = "KRİTİK UÇURUM / EN KÖTÜ VERİM";
-            statusColor = "rgba(239, 68, 68, 0.2)";
-            badgeTextColor = "#ef4444";
-            strategyNote = `⚠️ **Grafikteki En Tehlikeli Nokta!** 209. saniyede saatlik drop **4.99** ile taban yapıyor. Ancak dikkat: Sadece **1 saniye daha bekleyip** turu 210. saniyede bitirirseniz drop oranınız **6.99'a fırlayacak!** Şu an tamamen zarardasınız.`;
-        } else if (inputSec === 210) {
-            statusText = "MÜKEMMEL STRATEJİ / VERİMLİ EŞİK";
-            statusColor = "rgba(16, 185, 129, 0.2)";
-            badgeTextColor = "#10b981";
-            strategyNote = `✨ **Harika Zamanlama!** Grafik kırılımını mükemmel yakaladınız. 209 saniyedeki 4.99'luk çöküşün hemen ardından gelen **210 saniye eşiği (6.99 drop)**, uzun turlar içindeki en yüksek sıçramayı ödüllendiriyor. Kesinlikle doğru yerdesiniz.`;
-        }
-        // Genel Nokta Değerlendirmeleri
-        else if (contextType === 'peak') {
-            statusText = "Zirve Noktası (Güvenli Eğri)";
+            statusText = "Kritik Uçurum (Verim Çöküşü)";
+            statusColor = "rgba(244, 63, 94, 0.15)";
+            badgeTextColor = "var(--accent-red)";
+            strategyNote = `⚠️ **Grafikteki En Ölümcül Nokta!** 209 saniyede biten tur, drop oranını **4.99'a düşürerek** sistemi tamamen verimsiz kılar. **DİKKAT:** Sadece **1 saniye daha bekleyip** turu 210. saniyede kapatırsanız drop oranı anında **6.99'a fırlayacaktır.** Şayet bu saniyedeyseniz kesinlikle turu bitirmeyin, 1 saniye daha zaman geçmesini bekleyin!`;
+        } 
+        else if (inputSec === 210) {
+            statusText = "Stratejik Zirve (Yüksek Sıçrama)";
             statusColor = "rgba(16, 185, 129, 0.15)";
-            badgeTextColor = "#10b981";
-            strategyNote = `Grafiğe göre **${inputSec} saniyesi** lokal bir zirvedir. Saatlik drop oranınız (**${estimatedRate.toFixed(2)}**) bu zaman dilimi için optimize edilmiş durumda. Turu bu saniyede kapatmak doğru bir karar.`;
-        } else if (contextType === 'valley') {
-            statusText = "Zaman Tuzağı (Ölü Nokta)";
-            statusColor = "rgba(239, 68, 68, 0.15)";
-            badgeTextColor = "#ef4444";
-            strategyNote = `Büyük risk! **${inputSec} saniyesi** grafikte alt kırılım (Valley) noktasıdır. Hemen önündeki veya arkasındaki saniyeler çok daha yüksek drop verirken, turu burada bitirerek ciddi verim kaybediyorsunuz.`;
-        } else if (contextType === 'falling') {
-            statusText = "Düşüş Eğilimi (Uçuruma Doğru)";
-            statusColor = "rgba(245, 158, 11, 0.15)";
-            badgeTextColor = "#f59e0b";
+            badgeTextColor = "var(--accent-green)";
+            strategyNote = `✨ **Kusursuz Grafik Zamanlaması!** Grafik kırılımının en ödüllendirici noktasındasınız. 209 saniyedeki 4.99'luk çöküş dalgasının hemen ardından gelen **210. saniye çizgisi, drop oranını net bir şekilde 6.99'a taşır.** Geç süreli turlarda yakalayabileceğiniz en akıllıca ve en verimli eşik tam olarak burasıdır.`;
+        }
+        // Genel Ara ve Ana Değerler
+        else if (contextType === 'peak') {
+            statusText = "Lokal Grafik Zirvesi";
+            statusColor = "rgba(16, 185, 129, 0.12)";
+            badgeTextColor = "var(--accent-green)";
+            strategyNote = `Girdiğiniz **${inputSec} saniyesi**, grafikteki onaylanmış tepe noktalarından biridir. Sistem bu zaman diliminde drop oranını (**${estimatedRate.toFixed(2)} / sa**) yukarı doğru sabitler. Kararınız grafik teorisine göre oldukça başarılı.`;
+        } 
+        else if (contextType === 'valley') {
+            statusText = "Grafik Taban Noktası (Zarar)";
+            statusColor = "rgba(244, 63, 94, 0.12)";
+            badgeTextColor = "var(--accent-red)";
+            strategyNote = `Riskli Süre! **${inputSec} saniyesi** bir alt taban (Valley) kırılmasıdır. Birkaç saniye önce veya sonra bitirmek çok daha yüksek drop getirebilecekken, turu tam bu saniyede bitirmek zaman ve verim kaybına yol açar.`;
+        } 
+        else if (contextType === 'falling') {
+            statusText = "Aşağı Yönlü Eğilim (Risk Artıyor)";
+            statusColor = "rgba(245, 158, 11, 0.12)";
+            badgeTextColor = "var(--accent-yellow)";
             
-            // Eğer kullanıcı 209'a çok yakın bir ara değerdeyse uyar
             if (inputSec > 140 && inputSec < 209) {
-                strategyNote = `Grafik şu an hızla **209 saniyelik büyük uçuruma (4.99 drop)** doğru geriliyor. Süre uzadıkça zararınız katlanıyor. Ya acilen süreyi kısaltın ya da mecbur kaldıysanız **210. saniye sıçramasını** bekleyin.`;
+                strategyNote = `Mevcut süre, grafiğin en sert düşüşü olan **209 saniyedeki büyük uçuruma (4.99 drop)** doğru hızla ilerliyor. Süre uzadıkça verim kaybediyorsunuz. Ya süreyi acilen 140 saniye altına indirin ya da kaçınılmaz olarak uzadıysa kesinlikle **210 saniye sınırına** ulaşmayı hedefleyin.`;
             } else {
-                strategyNote = `Şu an grafik bir sonraki çöküş noktasına doğru eğim almış durumda. Saniyeler ilerledikçe drop kaliteniz düşüyor. Bir önceki zirve saniyesinde kalmaya çalışın.`;
+                strategyNote = `Grafik şu an bir sonraki düşüş vadisine doğru eğim sergiliyor. Saniyeler geçtikçe saatlik drop beklentiniz zayıflıyor. Mümkünse bir önceki zirve saniyesine sadık kalın.`;
             }
-        } else if (contextType === 'rising') {
-            statusText = "Yükseliş Eğilimi (Toparlanma)";
-            statusColor = "rgba(59, 130, 246, 0.15)";
-            badgeTextColor = "#3b82f6";
+        } 
+        else if (contextType === 'rising') {
+            statusText = "Yukarı Yönlü Toparlanma Eğrisi";
+            statusColor = "rgba(59, 130, 246, 0.12)";
+            badgeTextColor = "var(--accent-blue)";
             
             if (inputSec > 209 && inputSec < 210) {
-                strategyNote = `Şu an tam olarak **209 saniyedeki büyük çöküşten çıkıp 210 saniyedeki 6.99'luk büyük ödül zirvesine** tırmanıyorsunuz. 1 saniyenin bile önemi var, 210'u tam tutturmaya odaklanın.`;
+                strategyNote = `Şu an tam olarak **209 saniyelik dipten sıyrılıp 210 saniyelik 6.99 zirvesine** doğru dikey bir tırmanıştasınız. Burada saliselerin bile önemi var; hedefiniz tam olarak 210. saniyeyi yakalamak olmalıdır.`;
             } else {
-                strategyNote = `Grafik yukarı yönlü toparlanıyor. Geçen sürenin karşılığını drop artışı olarak alıyorsunuz. Hedefiniz önünüzdeki ilk yeşil zirve saniyesine ulaşmak olmalı.`;
+                strategyNote = `Grafik yukarı yönlü toparlanma sergiliyor. Süre uzasa dahi sistem bunu drop artışıyla sübvanse ediyor. Hedefiniz önünüzdeki en yakın yeşil tepe noktasına ulaşmak olmalı.`;
             }
-        } else {
-            statusText = "Sınır Dışı";
-            statusColor = "rgba(156, 163, 175, 0.15)";
-            badgeTextColor = "#9ca3af";
-            strategyNote = `Grafik sınırlarının dışındasınız. Zaman maliyeti çok yüksek ve verimlilik düşmektedir.`;
+        } 
+        else {
+            statusText = "Grafik Sınır Dışı";
+            statusColor = "rgba(156, 163, 175, 0.12)";
+            badgeTextColor = "var(--text-muted)";
+            strategyNote = `Girilen süre mevcut test edilmiş grafik sınırlarının dışında yer alıyor. Zaman maliyetiniz çok yüksek olduğundan genel süreç verimsiz kabul edilir.`;
         }
 
-        // HTML Güncellemeleri
+        // ARAYÜZE VERİLERİ YAZDIRMA
         document.getElementById('dropRate').innerText = `${estimatedRate.toFixed(2)} / sa`;
         document.getElementById('efficiency').innerText = `%${structuralScore.toFixed(1)} Verim`;
         
@@ -419,8 +421,10 @@
         badge.innerText = statusText;
         badge.style.backgroundColor = statusColor;
         badge.style.color = badgeTextColor;
+        badge.style.boxShadow = `0 0 15px ${statusColor}`;
 
-        document.getElementById('analysisText').innerHTML = strategyNote.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        // Metin içindeki strong'ları dönüştür ve ekrana bas
+        document.getElementById('analysisText').innerHTML = strategyNote.replace(/\*\*(.*?)\*\"/g, '<strong>$1</strong>');
         
         resultBox.style.display = "block";
         resultBox.style.borderLeftColor = badgeTextColor;
